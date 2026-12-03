@@ -29,6 +29,7 @@ Die Themen bilden verschiedene Betrachtungsperspektiven desselben Systems. Bei B
 | [Formale Analyse](#k13-formale-analyse) | Welche Eigenschaften lassen sich auf Modellebene prüfen? |
 | [Zielkonflikte und Technologiewahl](#k14-zielkonflikte-und-technologiewahl) | Welche Lösung erfüllt die Anforderungen wirtschaftlich? |
 | [Verifikation, Validierung und Nutzen](#k15-verifikation-validierung-und-nutzen) | Erfüllen wir Anforderungen und erreichen wir das tatsächliche Ziel? |
+| [Test-driven Engineering](#k16-test-driven-engineering) | Wie treiben Akzeptanzkriterien und Tests die evolutionäre Entwicklung? |
 
 ## K01 Verantwortlichkeiten und Interdependenzen
 
@@ -205,6 +206,18 @@ Eine autonome Korrektur beginnt nicht einfach mit einem weiteren Modellaufruf. D
 
 Für die Planung können auch folgende Szenarien genutzt werden: normaler erfolgreicher Auftrag; unklare Intention; Unterbrechung mit unbekannter Wirkung; menschliche Intervention; Umgebungswechsel; gleicher Gegenstand mit Developer- und Education-Intention; Änderung an einem gemeinsamen Vertrag oder einem Verifier. Die Szenarien werden nach Bedarf betrachtet, nicht als Pflichtkatalog abgearbeitet.
 
+## K16 Test-driven Engineering
+
+**Acceptance Test-Driven Development (ATDD), Test-Driven Development (TDD), Outside-in TDD, Evolutionary Architecture.**
+
+ATDD konkretisiert das erwartete fachliche Ergebnis vor der Realisierung. TDD verbindet bei Softwareänderungen eine gezielt fehlschlagende Prüfung (RED), die kleinste geeignete Implementierung (GREEN) und strukturelle Verbesserung bei erhaltenem Verhalten (REFACTOR). Outside-in TDD verbindet den äußeren Akzeptanzzyklus mit inneren, kürzeren Implementierungszyklen. Nicht jedes Issue erfordert Code, ein automatisierter Akzeptanztest ersetzt keine fachliche Validierung.
+
+Die Auswahl der Prüfmethode folgt dem Gegenstand: deterministische Autorisierung durch eindeutige Positiv- und Negativtests; Verträge durch Contract Tests; Invarianten gegebenenfalls durch Property-based Testing; Zustandsmodelle durch Model-based Testing; externe Wirkungen durch gezielte Wiederholungs-, Fehler- und Unterbrechungsszenarien. Bei stochastischen KI-Operationen werden zulässige Ergebniseigenschaften, geeignete Evaluationsbedingungen und bei Bedarf mehrere Stichproben oder menschliche Beurteilungen benötigt. Ein einzelner PASS belegt keine allgemeine Zuverlässigkeit.
+
+Walking Skeleton und Vertical Slices machen den tatsächlichen Nutzen früh sichtbar. Evolutionary Architecture und Architecture Fitness Functions unterstützen überprüfbare Weiterentwicklung; Dogfooding nutzt das eigene System für tatsächliche Arbeit. Just-in-Time Design und begrenzte Spikes klären konkrete Unsicherheiten. YAGNI begrenzt spekulative Entwicklung, nicht notwendige Sicherheit, Qualität oder Wartbarkeit. Die praktische Verbindung dieser Ansätze ist im [Engineering-Workflow](../methodology/workflow.md) beschrieben.
+
+**Entwurfsfrage:** Welcher fachliche Nachweis fehlt tatsächlich, welche minimale Veränderung ermöglicht ihn, und welche bestehenden Garantien müssen erhalten bleiben? Verwandte Perspektiven: K02–K08, K10, K12, K14–K15.
+
 ## Erfahrungen aus Generation 1
 
 Die [Retrospektive](https://github.com/Snahdul/HaMi-AI-Engineering-Agent/blob/147618bcd24c5e5999dee0c0a61edbcab820faa7/docs/project-retrospective.md) und der [technische Abschlussbericht](https://github.com/Snahdul/HaMi-AI-Engineering-Agent/blob/be057b1f8a7c1a9b66b5a4ffefd2fe7424cf005f/docs/project-conclusion.md) dokumentieren begrenzte positive Nachweise und Grenzen. Folgende Übertragungen sind Planungsimpulse, keine vollständige Kausaldiagnose:
@@ -232,8 +245,10 @@ Ausgewählte Referenzen zur Vertiefung, keine abgeschlossene Literaturrecherche 
 - K14: Carnegie Mellon SEI, [Architecture Tradeoff Analysis Method](https://sei.cmu.edu/library/atam-method-for-architecture-evaluation/); Anthropic (2024), [Building effective agents](https://www.anthropic.com/research/building-effective-agents) (Pattern-Referenz, keine aktuelle Produktbestandsaufnahme).
 - K15: NASA, [Systems Engineering Handbook – Appendix](https://www.nasa.gov/reference/system-engineering-handbook-appendix/).
 
+- K16: [Agile Alliance: ATDD](https://agilealliance.org/glossary/atdd/), [TDD](https://agilealliance.org/glossary/tdd/); [Martin Fowler: YAGNI](https://martinfowler.com/bliki/Yagni.html); Steve Freeman / Nat Pryce, *Growing Object-Oriented Software, Guided by Tests*.
+
 Weitere Primärquellen zu Automatentheorie, formaler Analyse, Nebenläufigkeit und deklarativer Planung werden bei fachlicher Vertiefung gezielt ergänzt.
 
 ## Pflege
 
-Erkenntnisse an konkreten Berührungspunkten ergänzen. Begriffe, Beobachtungen, Hypothesen und beschlossene Regeln nicht vermischen. Stabile Abschnittskennungen K01–K15 ermöglichen Referenzen aus Issues, ADRs und anderen Projekten; sie sind keine formalen Anforderungs-IDs. Bei Änderungen bestehende Referenzen erhalten oder nachvollziehbar umleiten. Keine automatische Verpflichtung, sämtliche Perspektiven für jede triviale Änderung anzuwenden.
+Erkenntnisse an konkreten Berührungspunkten ergänzen. Begriffe, Beobachtungen, Hypothesen und beschlossene Regeln nicht vermischen. Stabile Abschnittskennungen K01–K16 ermöglichen Referenzen aus Issues, ADRs und anderen Projekten; sie sind keine formalen Anforderungs-IDs. Bei Änderungen bestehende Referenzen erhalten oder nachvollziehbar umleiten. Keine automatische Verpflichtung, sämtliche Perspektiven für jede triviale Änderung anzuwenden.

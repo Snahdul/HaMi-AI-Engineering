@@ -1,32 +1,50 @@
 # Unser Engineering-Workflow
 
-## 1. Ziel und Akzeptanzkriterien
-Der Entwickler beschreibt Problem, Nutzen, Grenzen und das überprüfbare Ergebnis. Das GitHub Issue hält die vereinbarten Kriterien dauerhaft fest.
+**Human-led · Issue-driven · Knowledge-centered · Test-driven · Evolutionary**
 
-## 2. Kontext sichten
-Bestehende Issues, Pull Requests und Architekturentscheidungen sind die verlässlichen Projektartefakte. ChatGPT darf Informationen aus freigegebenen Quellen auswerten, aber keine privaten Projektinhalte veröffentlichen.
+Wir entwickeln durch die Bearbeitung konkreter Aufträge, nicht durch vorsorglichen Ausbau einer vollständigen Plattform. Die Methodik verbindet etablierte Ansätze; sie ist kein zusätzliches Prozessframework.
 
-## 3. Optionen analysieren
-ChatGPT schlägt Lösungsvarianten samt Risiken und Trade-offs vor. Der Entwickler prüft sie und trifft die technische Entscheidung. Weitreichende Entscheidungen werden als ADR dokumentiert.
+**YAGNI (You Aren't Gonna Need It)** begrenzt den Umfang über alle Schritte hinweg: Code, Abstraktionen, Infrastruktur, Tests, ADRs und Studien benötigen einen nachvollziehbaren Bezug zum aktuellen Bedarf oder zu einer verbindlichen Anforderung. Notwendige Sicherheit, Qualität, Wartbarkeit und begründetes Refactoring bleiben erhalten.
 
-## 4. Schrittweise implementieren
-Kleine Features und Fixes entstehen in separaten Branches. Der Pull Request beschreibt Änderung, Teststand und Auswirkungen. KI-Ausgaben gelten nie ohne Prüfung als freigegeben.
+## 1. Issue als Auftragsgrundgerüst
 
-## 5. Testen und sichtbar prüfen
-- Anforderungen und Randfälle validieren
-- Builds, Unit- und Integrationstests soweit relevant ausführen
-- Sicherheits- und Datenrisiken kontrollieren
-- Das Ergebnis in der tatsächlichen Anwendung ausprobieren
+Der Mensch beschreibt Problem, Nutzen, Scope und überprüfbares Ergebnis. Das GitHub Issue hält die vereinbarten Anforderungen, Akzeptanzkriterien und relevanten Entscheidungen dauerhaft fest. Bei Bedarf werden Preconditions, Postconditions und Invarianten explizit formuliert ([Knowledge Base K02](../knowledge/README.md#k02-design-by-contract)). Die Roadmap priorisiert die Ziele; das aktive Issue steuert die Arbeit. Projektwissen gehört dem Projekt, nicht dem Agenten oder Chat.
 
-Automatisierte Tests ersetzen keine fachliche Prüfung.
+## 2. Akzeptanz vor Implementierung (ATDD)
+
+Klären, woran die Erfüllung des Auftrags erkannt wird, bevor neue Funktionalität implementiert wird. Acceptance Test-Driven Development (ATDD) verbindet die Perspektiven von Auftraggeber, Entwicklung und Prüfung. Die Akzeptanz kann je nach Aufgabe durch ausführbare Tests, nachvollziehbare fachliche Szenarien oder menschliches Review erfolgen; nicht jedes Issue erfordert Code.
+
+Bestehende Fähigkeiten und gültige Nachweise zuerst prüfen und nutzen. Ist das Ziel bereits erfüllt, wird keine künstliche Implementierung oder ein erzwungener RED-Schritt erzeugt. Fachliche Anforderungen erteilen keine technischen Ausführungsrechte.
+
+## 3. Konkreten Blocker lösen
+
+Fehlt eine Fähigkeit, den tatsächlichen Blocker und seinen Bezug zum Akzeptanzkriterium festhalten. Zuerst vorhandene Werkzeuge und Integrationen prüfen (Make–Buy–Integrate–Defer). Bei wesentlicher Unsicherheit einen begrenzten Spike mit Frage, Aufwand und Ergebnis nutzen. Entscheidungen bei tatsächlichem Bedarf treffen (Just-in-Time Design); weitreichende Entscheidungen als ADR festhalten.
+
+Nur wenn nötig ein abhängiges Issue anlegen; GitHub-Dependencies (blocked by/blocking) können echte Voraussetzungen sichtbar machen. Ein geschlossenes Issue allein beweist weder erfüllte Postconditions noch gültige Autorisierung. Nach Beseitigung des Blockers zum ursprünglichen Auftrag zurückkehren.
+
+## 4. Inkrementell entwickeln (TDD und Evolutionary Architecture)
+
+Einen kleinen durchgängigen Systempfad früh nutzbar machen (Walking Skeleton); Erweiterungen als fachliche Vertical Slices statt isolierter technischer Schichten realisieren. Bei Entwicklung des eigenen Werkzeugs vorhandene Fähigkeiten selbst einsetzen (Dogfooding). Architektur und Fähigkeiten entwickeln sich gemeinsam mit tatsächlichen Anwendungsfällen; Übertragbarkeit früh anhand eines anderen Auftrags prüfen, statt universelle Generalität vorwegzunehmen.
+
+Bei geeigneten Softwareänderungen klassisches TDD nutzen: RED – gezielte Prüfung zeigt das konkrete fehlende Verhalten; GREEN – kleinste geeignete Lösung implementieren oder integrieren; REFACTOR – Struktur verbessern, ohne nachgewiesene Eigenschaften zu verlieren. Der äußere ATDD-Zyklus bestimmt das fachliche Ziel, innere TDD-Zyklen treiben die Implementierung (Outside-in). Änderungen in abgegrenzten Branches und Pull Requests vorlegen. Keine Tests absichtlich schwächen, um einen Kandidaten zu akzeptieren.
+
+## 5. Unabhängig und risikogerecht prüfen
+
+Deterministische Kontrollen (z. B. Rechte, Budgets, Zustandsübergänge) und variable KI-Lösungsfindung unterscheiden. Verträge und Invarianten durch geeignete Unit-, Contract-, Integrations-, Property-/Model-based- oder Akzeptanztests prüfen. Stochastische Operationen anhand relevanter Ergebniseigenschaften bewerten; bei Bedarf reproduzierbare Evaluationsbedingungen, geeignete Stichproben und menschliche Beurteilung vorsehen. Keine allgemeine Qualitätsgarantie aus einem einzelnen erfolgreichen Modelllauf ableiten.
+
+Architecture Fitness Functions schützen wesentliche Architektureigenschaften kontinuierlich, soweit diese im konkreten System relevant sind. Gültige Nachweise nicht ohne Grund wiederholen; tatsächliche Abhängigkeiten, geänderte Revisionen, Plattformrisiken und Sicherheitsanforderungen berücksichtigen. Keine pauschale Vollregression für jede Änderung. Automatisierte Tests ersetzen keine fachliche Validierung.
 
 ## 6. Review und Freigabe
-Der Entwickler prüft den PR und entscheidet über die Integration. Ein Issue wird erst geschlossen, wenn Akzeptanzkriterien und Ergebnis nachvollziehbar sind.
 
-## 7. Wissen dauerhaft erhalten
-Architekturregeln, Problemursachen und Folgeaufgaben werden im Repository festgehalten, statt allein in Chatverläufen zu verbleiben.
+Der Mensch prüft Ergebnis, Nachweise, verbleibende Grenzen und entscheidet über die Integration. KI-Ausgaben gelten nicht ohne Prüfung als freigegeben. Ein Issue wird bei Erfüllung der Akzeptanzkriterien abgeschlossen; Abweichung oder Abbruch ausdrücklich dokumentieren und nicht als Erfolg umdeuten. Sicherheits-, Datenschutz-, Publikations- und Autorisierungsgrenzen bleiben verbindlich.
 
-**Leitlinie:** Ein sichtbares, nutzbares Zwischenergebnis schafft Orientierung für die weitere Optimierung; notwendige Sicherheits- und Qualitätsprüfungen bleiben erhalten.
+## 7. Wissen sichern und weiterarbeiten
+
+Ergebnisse, relevante Entscheidungen, Problemursachen und offene Punkte im Projekt festhalten; übertragbare Erkenntnisse in der [Engineering Knowledge Base](../knowledge/README.md) ergänzen. Keine doppelte Dokumentation. Der nächste konkrete Auftrag bestimmt den weiteren Entwicklungsbedarf.
+
+**Leitlinie:** Nicht die Architektur erzeugt die Arbeitsaufträge, sondern die Arbeitsaufträge treiben die Evolution der Architektur. Nachweisbarer fachlicher Nutzen bestimmt den Fortschritt.
+
+Vertiefung: [K16 – Test-driven Engineering](../knowledge/README.md#k16-test-driven-engineering), [Agile Alliance: ATDD](https://agilealliance.org/glossary/atdd/), [TDD](https://agilealliance.org/glossary/tdd/), [Martin Fowler: YAGNI](https://martinfowler.com/bliki/Yagni.html), [GitHub: Issue Dependencies](https://docs.github.com/en/issues/tracking-your-work-with-issues/using-issues/creating-issue-dependencies). Walking Skeleton (Alistair Cockburn), Outside-in TDD (Steve Freeman / Nat Pryce, *Growing Object-Oriented Software, Guided by Tests*) und Evolutionary Architecture (Neal Ford / Rebecca Parsons u. a., *Building Evolutionary Architectures*) sind ergänzende Referenzen.
 
 ## Öffentliches Workflow-Beispiel: Dokumentations-PR #9
 
