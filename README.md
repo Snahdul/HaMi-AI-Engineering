@@ -36,6 +36,7 @@ Dokumentation, Erkenntnisse, Issue-Abschluss
 | Thema | Dokument |
 | --- | --- |
 | Entwicklungsmethodik | [Workflow](docs/methodology/workflow.md) |
+| Engineering-Wissen | [Knowledge Base](docs/knowledge/README.md) |
 | Rollen und Grenzen | [Verantwortlichkeiten](docs/methodology/responsibilities.md) |
 | Erste Fallstudie – öffentlicher Prozess | [Entstehung von HaMi AI Engineering](docs/case-studies/hami-ai-engineering.md) |
 | Zweite Fallstudie – technische Praxis | [HaMiPulse – Flugkarte](docs/case-studies/hami-pulse.md) |

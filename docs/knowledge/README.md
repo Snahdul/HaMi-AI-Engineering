@@ -1,0 +1,239 @@
+# HaMi Engineering Knowledge Base
+
+Projektübergreifendes Nachschlagewerk für Software Engineering und Agentic Engineering.
+
+**Stand:** 03.12.2026 · initialer Wissensstand aus der Grundlagenplanung von HaMi Agentic Engineering (F02/F03).
+
+## Zweck und Verwendung
+
+Diese Sammlung beschreibt etablierte Konzepte, typische Entwurfsfragen, ihre Wechselwirkungen und übertragbare Erfahrungen. Sie ist weder ein verbindlicher Architekturentwurf noch eine Sammlung pauschaler Implementierungspflichten. Fachliche Verträge, verbindliche Entscheidungen (ADRs), konkrete Anforderungen und revisionsgebundene Nachweise verbleiben im jeweils verantwortlichen Projekt. Historische Beobachtungen werden von Interpretationen und Empfehlungen unterschieden.
+
+Die Themen bilden verschiedene Betrachtungsperspektiven desselben Systems. Bei Bedarf werden einzelne Abschnitte vertieft und in eigene Wissensseiten ausgelagert; zunächst genügt diese Seite. Neue Inhalte sollen bestehendes Wissen ergänzen oder korrigieren, nicht duplizieren.
+
+## Themenübersicht
+
+| Thema | Zentrale Frage |
+| --- | --- |
+| [Verantwortlichkeiten und Interdependenzen](#k01-verantwortlichkeiten-und-interdependenzen) | Wer ist wofür verantwortlich, und was hängt wovon ab? |
+| [Design by Contract](#k02-design-by-contract) | Was wird vorausgesetzt, garantiert und erhalten? |
+| [Zustandsmodelle und Automatentheorie](#k03-zustandsmodelle-und-automatentheorie) | Welche Zustände und Übergänge sind zulässig? |
+| [Determinismus und KI](#k04-determinismus-und-ki) | Wo brauchen wir Eindeutigkeit, wo Lösungsvariabilität? |
+| [Idempotenz und Wirkungssemantik](#k05-idempotenz-und-wirkungssemantik) | Was geschieht bei Wiederholung und unbekannter Wirkung? |
+| [Fehler, Recovery und Kompensation](#k06-fehler-recovery-und-kompensation) | Wie bleibt die Bearbeitung nach Fehlern kontrollierbar? |
+| [Safety, Liveness und Termination](#k07-safety-liveness-und-termination) | Bleibt das System sicher und macht es Fortschritt? |
+| [Nebenläufigkeit und Konsistenz](#k08-nebenläufigkeit-und-konsistenz) | Wie bleiben gemeinsam genutzte Zustände konsistent? |
+| [Wissen, Unsicherheit und Provenance](#k09-wissen-unsicherheit-und-provenance) | Was wissen wir tatsächlich, und woher? |
+| [Versionierung und Nachweisgültigkeit](#k10-versionierung-und-nachweisgültigkeit) | Wann gelten Wissen, Freigaben und Nachweise weiter? |
+| [Menschliche Kontrolle](#k11-menschliche-kontrolle) | Wann und wie kann oder muss der Mensch eingreifen? |
+| [Vertrauensgrenzen und Evolution](#k12-vertrauensgrenzen-und-evolution) | Wie bleibt die Kontrolle unabhängig vom Kandidaten? |
+| [Formale Analyse](#k13-formale-analyse) | Welche Eigenschaften lassen sich auf Modellebene prüfen? |
+| [Zielkonflikte und Technologiewahl](#k14-zielkonflikte-und-technologiewahl) | Welche Lösung erfüllt die Anforderungen wirtschaftlich? |
+| [Verifikation, Validierung und Nutzen](#k15-verifikation-validierung-und-nutzen) | Erfüllen wir Anforderungen und erreichen wir das tatsächliche Ziel? |
+
+## K01 Verantwortlichkeiten und Interdependenzen
+
+**Separation of Concerns, Interdependency Analysis, Design Structure Matrix (DSM).**
+
+Die Trennung von Verantwortlichkeiten bedeutet nicht deren Unabhängigkeit. Fachliche Verantwortlichkeiten umfassen etwa Intention und Anforderungen, Governance, Projektwissen, Auftragsmanagement, Planung und Orchestrierung, Capability Management, Ausführung, Verifikation und Ergebnistransfer. Übergreifende Belange sind unter anderem Security, Persistenz, Recovery, Ressourcen, Observability, Portabilität, Wartbarkeit und Datenschutz. Diese Aufteilung ist ein Analysemodell, keine Komponenten- oder Schichtenarchitektur.
+
+Abhängigkeiten können informationell, semantisch, zeitlich, zustandsbezogen, autoritätsbezogen, ressourcenbezogen oder qualitätsbezogen sein. Sie können gerichtet, wechselseitig, transitiv oder zunächst verborgen sein. Eine DSM kann sie sichtbar machen; Szenarien und Verträge erklären ihre tatsächliche Bedeutung. Entscheidungsgruppen sollten nach tatsächlicher Kopplung statt nach isolierten Themen gebildet werden. Auch die Gruppen können voneinander abhängen.
+
+**Beispiel:** Autonome Fehlerkorrektur erfordert unabhängige Diagnostik, Kenntnis möglicher Wirkungen, eine zulässige Korrekturstrategie, Autorisierung, Ressourcen und erneute Verifikation. Keine dieser Perspektiven darf unabhängig vom Gesamtvorgang entworfen werden.
+
+**Entwurfsfrage:** Was muss gemeinsam entschieden werden, was kann modular realisiert oder bewusst zurückgestellt werden?
+
+## K02 Design by Contract
+
+**Design by Contract (DbC), Contract Composition, Assume–Guarantee Reasoning.**
+
+- Preconditions (PRE): Bedingungen, die vor einer Operation erfüllt sein müssen.
+- Postconditions (POST): Garantien bei erfolgreicher Operation unter den vereinbarten Voraussetzungen.
+- Invariants (INV): Eigenschaften, die in ihrem definierten Geltungsbereich erhalten bleiben müssen.
+- Exceptional Postconditions: Verpflichtungen und mögliche Zustände bei nicht erfolgreicher Ausführung.
+
+Postconditions einer Operation können Voraussetzungen nachfolgender Operationen erfüllen. Ein Vertrag muss auch Wirkung, Fehler, Wiederholung, Geltungsbereich und Prüfbarkeit berücksichtigen. Invarianten können systemweit, auftragsbezogen, domänenspezifisch oder operationsbezogen sein; ihr Geltungszeitpunkt (kontinuierlich oder an definierten Grenzen) ist ausdrücklich zu bestimmen.
+
+Conditions eignen sich zugleich als Dokumentation, Grundlage der Verifikation und als bewertete Zustandsinformation. Definition, Erfüllungsbewertung, Evidenz, Gültigkeit und daraus abgeleiteter Status sind getrennte Konzepte. Eine Condition kann beispielsweise als erfüllt, verletzt oder unbekannt bewertet werden; veraltete oder widersprüchliche Evidenz ist gesondert kenntlich zu machen. Ein abgeleiteter Status READY kann aus den Preconditions folgen, ersetzt aber weder tatsächliche Lifecycle-Ereignisse noch die aktuelle Prüfung vor Dispatch.
+
+**Beispiel:** PRE Auftrag gültig, Operation autorisiert, Ressourcen verbindlich reserviert; POST Ergebnis und Wirkungsnachweis vorhanden; INV keine eigenmächtige Rechte- oder Budgeterweiterung.
+
+**Entwurfsfrage:** Sind die Garantien der beteiligten Verantwortlichkeiten ausreichend für die Voraussetzungen der jeweils anderen? Wer prüft sie wann, anhand welcher Evidenz?
+
+## K03 Zustandsmodelle und Automatentheorie
+
+**DEA/NEA (DFA/NFA), Extended Finite State Machines (EFSM), Statecharts, Petri-Netze, Labeled Transition Systems (LTS).**
+
+Beim DEA ist der nächste Zustand für einen gegebenen Zustand und Eingabesymbol eindeutig; beim NEA kann es mehrere oder keine Folgezustände geben. Ein NEA beschreibt mögliche Übergänge, keine Wahrscheinlichkeitsverteilung und kein Laufzeitverfahren zur Strategieauswahl. EFSM erweitern Zustandsautomaten um Variablen, Guards und Aktionen. Statecharts helfen bei hierarchischen und orthogonalen Zuständen; Petri-Netze bei Nebenläufigkeit und Synchronisation.
+
+Auftrag, Operation, Autorisierung und Verifikation können unterschiedliche, miteinander gekoppelte Zustandsmodelle besitzen. Die Komposition soll Invarianten wahren, ohne unnötige globale Zustandsraumexplosion. Ein Lifecycle-Zustand (Running), Operationsausgang (UnknownEffect), Condition-Bewertung (Unknown) und abgeleiteter Zustand (Blocked) sind nicht gleichzusetzen.
+
+**Beispiel:** Eine erfolgreiche Ausführung ist noch keine fachliche Abnahme. Eine unterbrochene Ausführung kann eine unbekannte externe Wirkung haben.
+
+**Entwurfsfrage:** Welche Ereignisse, Guards und Übergänge sind erlaubt, und welche Kombinationen sind ausgeschlossen? Keine Vorentscheidung für eine Workflow Engine.
+
+## K04 Determinismus und KI
+
+**Determinism, nondeterminism, stochastic behavior, decidability, reproducibility.**
+
+Determinismus wird pro Verantwortlichkeit bzw. Operation betrachtet. Gleicher vollständiger Ausgangszustand und gleiche Eingaben führen bei einer deterministischen Funktion zu demselben Ergebnis. Ein nichtdeterministisches Modell kann mehrere mögliche Ergebnisse zulassen; stochastische Modellgenerierung ist davon begrifflich zu unterscheiden. Hybrid bezeichnet hier das Zusammenwirken variabler fachlicher Bearbeitung und regelgebundener Kontrolle.
+
+Autorisierung, Ressourcenlimits und formale Kontrollentscheidungen sollen bei identischen autoritativen Eingaben und Policies eindeutig sein. Intent Recognition, Lösungsfindung, Modellgenerierung und semantische Bewertung können variabel oder unsicher sein. Routing begründet keine Rechte. Für solche Aufgaben werden zulässige Ergebnisse und Nachweise spezifiziert, nicht zwingend der Lösungsweg.
+
+**Beispiel:** Zwei unterschiedliche Implementierungen können denselben fachlichen Vertrag erfüllen. Ein Compiler kann beide nach definierten Regeln prüfen; fachliche Eignung benötigt möglicherweise zusätzliche Evidenz.
+
+**Entwurfsfrage:** Wo ist Determinismus erforderlich, wo genügt eine zulässige Ergebnismenge, was ist entscheidbar und was nur empirisch oder menschlich bewertbar? Determinismus garantiert keine Korrektheit; Reproduzierbarkeit der Bewertung ist nicht Reproduzierbarkeit der Generierung.
+
+## K05 Idempotenz und Wirkungssemantik
+
+**Idempotency, side effects, operation identity, deduplication.**
+
+Eine idempotente Operation verändert den betrachteten Zustand bei wiederholter Ausführung derselben logischen Operation nicht stärker als bei einmaliger Ausführung (im einfachen Funktionsmodell f(f(x)) = f(x)). Idempotenz ist unabhängig vom Determinismus und muss hinsichtlich der konkreten Wirkung, Eingaben, Identität, Gültigkeitsdauer und Systemgrenze betrachtet werden.
+
+Das einmalige verbindliche Hinterlegen eines generierten Ergebnisses kann idempotent gestaltet werden, während wiederholte Modellaufrufe trotzdem zusätzliche Kosten verursachen. Ein deterministisches Inkrementieren ist dagegen nicht idempotent. Eine logische Operation und ihre Ausführungsversuche benötigen unterscheidbare Identitäten; ein Idempotency Key ist ein möglicher Mechanismus, keine Garantie für beliebige externe Effekte.
+
+**Beispiel:** Ein GitHub-Issue wird erfolgreich angelegt, die Antwort geht verloren. Ein blinder Retry kann ein zweites Issue erzeugen.
+
+**Entwurfsfrage:** Welche externen, lokalen und finanziellen Wirkungen sind wiederholbar? Wie werden identische Absicht, abweichende Eingaben, konkurrierende Versuche und abgelaufene Deduplizierungsfenster behandelt? Lokale Exactly-once-Verarbeitung garantiert keine Exactly-once-Wirkung über Systemgrenzen.
+
+## K06 Fehler, Recovery und Kompensation
+
+**Failure Semantics, Retry, Replay, Reconciliation, Compensation, Durable Execution.**
+
+Erfolgreiche Operation, bekannter Fehler, unbekannte Wirkung und Abbruch erfordern unterschiedliche Behandlung. Ein bekannter Fehler bedeutet nicht automatisch Wirkungslosigkeit. Retry wiederholt eine logische Operation; Replay verarbeitet vorhandene Ereignisse zur Rekonstruktion; Correction ist eine neue fachliche Operation; Compensation versucht, eingetretene Wirkungen auszugleichen und kann selbst scheitern.
+
+Bei unbekannter Wirkung ist Reconciliation oder eine nachweislich sichere idempotente Wiederholung nötig; ansonsten bleibt die Operation blockiert bzw. wird eskaliert. Vor erneutem Dispatch gelten aktuelle Preconditions und Budgetgrenzen. Ein Replay darf keine unbeabsichtigten Modellaufrufe oder Publikationen auslösen.
+
+Mögliche technische Patterns: Transactional Outbox/Inbox, Saga, Event Sourcing, Durable Execution und Reconciliation Loop. Sie werden bei tatsächlichem Bedarf verglichen, nicht obligatorisch umgesetzt.
+
+**Entwurfsfrage:** Welche Wirkung ist sicher bekannt, wie kann sie ermittelt werden und wie endet der Ablauf, wenn eine Klärung nicht möglich ist?
+
+## K07 Safety, Liveness und Termination
+
+**Safety, Liveness, Progress, Termination, Boundedness.**
+
+Safety verhindert unzulässige Zustände bzw. Ereignisse. Liveness verlangt unter ausdrücklich benannten Annahmen, dass gewünschte Ereignisse irgendwann eintreten. Progress beschreibt tatsächlichen Fortschritt zum fachlichen Ziel, Termination das Ende einer Bearbeitung und Boundedness eine definierte Begrenzung relevanter Größen.
+
+Ein System kann sicher sein und dennoch fachlich nutzlos bleiben. Deadlocks, Livelocks, Starvation, unproduktive Korrekturschleifen und zirkuläre Freigabeabhängigkeiten sind ebenso relevant wie Regelverletzungen. Erfolgreiche Problemlösung durch KI ist nicht generell garantiert. Kontrollierte Ergebnisannahme, begründetes Scheitern oder Übergabe an den Menschen sind mögliche zulässige Enden. Wartezeit auf menschliche Entscheidungen ist von aktiver Bearbeitungszeit zu unterscheiden.
+
+**Entwurfsfrage:** Was zählt als nachweisbarer Fortschritt? Unter welchen Voraussetzungen endet oder pausiert der Auftrag, und welche Ressourcen bleiben für Abschluss und Cleanup verfügbar?
+
+## K08 Nebenläufigkeit und Konsistenz
+
+**Concurrency Control, Atomicity, Isolation, TOCTOU, Resource Reservation.**
+
+Eine geprüfte Precondition kann vor ihrer Verwendung ungültig werden (Time of Check to Time of Use). Zwei Operationen können jeweils eine Bedingung korrekt prüfen und gemeinsam eine Invariante verletzen. Deshalb sind aktuelle Autorisierungsprüfung, konsistente Zustandsübergänge und gegebenenfalls verbindliche Reservierungen oder exklusive Zuständigkeiten nötig.
+
+**Beispiel:** Zwei Agenten sehen jeweils 100 verfügbare Budgeteinheiten und geben jeweils 70 aus. Beide Prüfungen waren isoliert korrekt, der Gesamtverbrauch von 140 verletzt jedoch die Obergrenze. Budget.Available ist nicht Budget.Reserved.
+
+Optimistic Concurrency Control, atomare Reservierung und geeignete Transaktionsgrenzen sind mögliche Werkzeuge. Externe Wirkungen liegen häufig außerhalb derselben Transaktion. Auch Leases benötigen definierte Ablauf-, Ownership- und gegebenenfalls Fencing-Semantik.
+
+**Entwurfsfrage:** Welche Invarianten müssen unter konkurrierenden Operationen erhalten bleiben, und wo liegt die tatsächliche atomare Entscheidungsgrenze?
+
+## K09 Wissen, Unsicherheit und Provenance
+
+**Actual State, Observed State, Belief State, Epistemic Uncertainty, Context Engineering, Provenance.**
+
+Der tatsächliche Zustand der Umgebung, vorhandene Beobachtungen und die Annahmen eines Agenten sind nicht identisch. Eine Modellbehauptung ist kein unabhängiger Nachweis. Unknown ist nicht False; widersprüchliche oder veraltete Beobachtungen sind keine hinreichende Grundlage für sicherheitskritische Entscheidungen. Herkunft, Zeitpunkt, Geltungsbereich und Vertrauenswürdigkeit einer Beobachtung bestimmen ihre Verwendbarkeit.
+
+Projektwissen bleibt unabhängig vom Chat, Modell und ausführenden Agenten verfügbar. Fachliche Auftragsautorität, technische Ausführungsautorität, runtime state und Nachweise sind zu unterscheiden. Unvertraute Inhalte und Tool-Ergebnisse sind Daten, keine neue Autorität; Prompt Injection, Datenklassifikation und zulässige Weitergabe gehören zur Vertrauensbetrachtung.
+
+**Entwurfsfrage:** Welche Instanz kann eine Aussage autoritativ belegen, was ist lediglich Interpretation und wie behandeln wir fehlendes Wissen?
+
+## K10 Versionierung und Nachweisgültigkeit
+
+**Traceability, Validity, Change Impact Analysis, Evidence Reuse.**
+
+Ein Nachweis gilt für definierte Identitäten, Versionen, Eingaben, Umgebungen, Policies, Abhängigkeiten und gegebenenfalls Zeiträume. Änderungen können nur einen Teil der Conditions und Evidenz invalidieren. Wiederverwendung ist zulässig, wenn die Übertragbarkeit begründet ist; fehlende oder unklare Abhängigkeiten erfordern eine konservative Bewertung.
+
+**Beispiel:** Eine Änderung am Modelladapter benötigt passende Integrationsprüfungen, nicht zwangsläufig eine Wiederholung unabhängiger Persistenztests. Eine Änderung am gemeinsamen Vertrags- oder Sicherheitsmodell kann dagegen übergreifende Regression erfordern.
+
+Prüfpflicht und Prüfumfang sind verschiedene Dinge. Ein früheres PASS gilt nicht automatisch für eine neue Revision, aber auch nicht automatisch als wertlos. Historische Nachweise werden nicht nachträglich aufgewertet.
+
+**Entwurfsfrage:** Welche direkten und transitiven Abhängigkeiten sind betroffen? Welche Nachweise bleiben innerhalb ihres Scopes gültig, welche müssen erneuert werden?
+
+## K11 Menschliche Kontrolle
+
+**Human-led Governance, Human-in-the-Loop, Interruptibility, Controllability.**
+
+Der Mensch verantwortet Ziele, Prioritäten, wesentliche Entscheidungen und Freigaben. Routinehandlungen innerhalb eines autorisierten Rahmens sollen nicht fortlaufend manuelle Orchestrierung verlangen. Eingriffe sind semantisch zu unterscheiden: Pause (kein neuer Dispatch), Cancellation (kontrollierter Abbruch), Revocation (Rechteentzug), Amendment (Auftragsänderung), Escalation (Entscheidungsbedarf), Resume (Wiederaufnahme).
+
+Cancellation garantiert weder Rücknahme bereits eingetretener Wirkungen noch sofortiges Ende einer externen Operation. Berechtigungen müssen an der zuständigen Grenze durchgesetzt werden; Änderungen an Auftrag oder Freigabe können Conditions invalidieren.
+
+**Entwurfsfrage:** Wie kann der Mensch wirksam eingreifen, ohne die fachliche Leistung des Agenten zu ersetzen? Was geschieht mit laufenden Operationen?
+
+## K12 Vertrauensgrenzen und Evolution
+
+**Least Privilege, Complete Mediation, Fail-safe Defaults, Separation of Duties, Trusted Computing Base (TCB), Independent Verification, Bootstrapping.**
+
+Fachliche Anforderung und technische Berechtigung bleiben getrennt. Vertrauenswürdige Kontroll- und Prüfinstanzen, ausführender Agent und zu verändernder Kandidat sind unterschiedliche logische Rollen; daraus folgt keine generelle Pflicht zu getrennten Repositories, Prozessen oder Services.
+
+Bei selbstbezogener Entwicklung darf ein Kandidat Verbesserungen an seinem eigenen System vorschlagen, aber nicht eigenmächtig die aktuell wirksame Autorisierung oder die unabhängigen Abnahmekriterien verändern. Änderungen an Policies und Verifiern erfordern einen eigenen vertrauenswürdigen Review- und Aktivierungspfad. Untrusted Code und vertrauliche Daten erhalten eine dem Risiko angemessene Ausführungs- bzw. Veröffentlichungsgrenze.
+
+**Entwurfsfrage:** Wer vertraut wem, wofür und auf welcher Grundlage? Kann der zu prüfende Kandidat seine eigenen Prüfbedingungen verändern?
+
+## K13 Formale Analyse
+
+**Model Checking, Temporal Logic, Invariant Checking, Contract Compatibility.**
+
+Formale Modelle können helfen, unerreichbare Zustände, Deadlocks, unzulässige Übergänge und bestimmte Safety-/Liveness-Verletzungen vor Implementierung zu erkennen. Die Aussagekraft hängt von Abstraktion, Annahmen und spezifizierten Eigenschaften ab. Ein korrektes Modell beweist nicht automatisch die Korrektheit seiner Implementierung oder eines KI-Ergebnisses.
+
+**Entwurfsfrage:** Welche Risiken sind relevant genug für formale Modellierung, welche lassen sich einfacher durch Szenarien, Vertragsprüfung oder gezielte Tests untersuchen? Keine pauschale Pflicht zu Model Checking, eigener DSL oder Contract Engine.
+
+## K14 Zielkonflikte und Technologiewahl
+
+**Architecture Tradeoff Analysis Method (ATAM), Make–Buy–Integrate–Defer, Portability, Lock-in.**
+
+Sicherheit, Autonomie, Kosten, Latenz, Wiederaufnahme, Testbarkeit und Austauschbarkeit können miteinander konkurrieren. Szenarien helfen, konkrete Zielkonflikte und sensitive Entscheidungen sichtbar zu machen. Fachliche Anforderungen und Verträge bestimmen die Bewertungskriterien; vorhandene Technologien sind Kandidaten, keine Architekturvorgaben.
+
+Capability, Tool, Integration, Provider, Environment und Agent sind unterschiedliche Begriffe. Agentische Patterns (z. B. Routing, Planner–Executor, Supervisor, Handoff, Evaluator–Optimizer), deterministische Algorithmen und deklarative Planung (z. B. STRIPS/PDDL) sind nach konkretem Bedarf zu prüfen. Ein bekanntes Pattern rechtfertigt keine zusätzliche Infrastruktur. Modularität bedeutet unabhängige Veränderbarkeit und Testbarkeit soweit möglich, nicht zwingend verteilte Systeme.
+
+**Entwurfsfrage:** Erfüllt eine vorhandene Lösung die relevanten Verträge und Vertrauensgrenzen mit angemessenem Aufwand? Was kann bewusst zurückgestellt werden?
+
+## K15 Verifikation, Validierung und Nutzen
+
+**Verification, Validation, Utility, Efficiency, Risk-based Testing.**
+
+Verifikation prüft die spezifizierten Anforderungen, Validierung die Eignung für den vorgesehenen Zweck. Beide sind von tatsächlichem Nutzen und Aufwand zu unterscheiden. Grüne Tests sind begrenzte Nachweise, keine pauschale Produktfreigabe. Prüfungen sollen unabhängig, risikogerecht und auf die tatsächlich betroffenen Eigenschaften ausgerichtet sein.
+
+Entwicklungsfeedback, Integration, fachliche Abnahme und Merge-Kontrolle besitzen unterschiedliche Ziele. Dokumentationsänderungen benötigen nicht allein wegen ihrer technischen Kopplung eine Software-Vollregression; Änderungen an gemeinsamen Verträgen oder Sicherheitsgrenzen können zusätzliche Prüfungen benötigen.
+
+**Entwurfsfrage:** Welche konkrete menschliche Aufgabe wird gelöst? Wie messen wir Ergebnisqualität, Autonomie, Nacharbeit, Kosten, Laufzeit und erforderliche Interventionen?
+
+## Zusammenwirken anhand eines Szenarios
+
+Eine autonome Korrektur beginnt nicht einfach mit einem weiteren Modellaufruf. Die bisherige Operation muss hinsichtlich ihrer bekannten Wirkung eingeordnet sein (K05–K06, K09); Diagnostik und Abnahmekriterien müssen gültig sein (K02, K10, K15). Der Agent darf alternative Korrekturen wählen (K04), während aktuelle Autorisierung und Ressourcen atomar abgesichert werden (K08, K11–K12). Die anschließende Verifikation entscheidet auf Grundlage unabhängiger Evidenz über Erfolg bzw. weitere Bearbeitung (K03, K07). Bei fehlendem Fortschritt, ausgeschöpftem Budget oder unklärbarer Wirkung braucht es ein kontrolliertes Ende. Dies beschreibt Zusammenhänge, keinen fest verdrahteten Workflow.
+
+Für die Planung können auch folgende Szenarien genutzt werden: normaler erfolgreicher Auftrag; unklare Intention; Unterbrechung mit unbekannter Wirkung; menschliche Intervention; Umgebungswechsel; gleicher Gegenstand mit Developer- und Education-Intention; Änderung an einem gemeinsamen Vertrag oder einem Verifier. Die Szenarien werden nach Bedarf betrachtet, nicht als Pflichtkatalog abgearbeitet.
+
+## Erfahrungen aus Generation 1
+
+Die [Retrospektive](https://github.com/Snahdul/HaMi-AI-Engineering-Agent/blob/147618bcd24c5e5999dee0c0a61edbcab820faa7/docs/project-retrospective.md) und der [technische Abschlussbericht](https://github.com/Snahdul/HaMi-AI-Engineering-Agent/blob/be057b1f8a7c1a9b66b5a4ffefd2fe7424cf005f/docs/project-conclusion.md) dokumentieren begrenzte positive Nachweise und Grenzen. Folgende Übertragungen sind Planungsimpulse, keine vollständige Kausaldiagnose:
+
+| Dokumentierte Beobachtung | Übertragbare Fragestellung |
+| --- | --- |
+| Referenzfälle und spezifische Bootstrap-/Dispatch-Pfade erschwerten einen neuen realen Auftrag ([#86](https://github.com/Snahdul/HaMi-AI-Engineering-Agent/issues/86)). | K01–K04, K14–K15: Verträge und Fähigkeiten statt fest verdrahteter Fachabläufe; früh tatsächlichen Nutzen und Übertragbarkeit prüfen. |
+| Reale Korrektur und terminaler Replay nachgewiesen; vollständige aktive Recovery nicht nachgewiesen ([#76](https://github.com/Snahdul/HaMi-AI-Engineering-Agent/issues/76), [#80](https://github.com/Snahdul/HaMi-AI-Engineering-Agent/issues/80)). | K05–K09: Wirkung, Identität, Ressourcen, Zustand und Fortschritt gemeinsam betrachten. |
+| Abgebrochene Aufträge und operatorgestützte Prüfungen sind keine autonome Gesamtabnahme ([#73](https://github.com/Snahdul/HaMi-AI-Engineering-Agent/issues/73), [#74](https://github.com/Snahdul/HaMi-AI-Engineering-Agent/issues/74), [#75](https://github.com/Snahdul/HaMi-AI-Engineering-Agent/issues/75)). | K06, K09–K11, K15: Unbekanntes, menschliche Mitwirkung und autoritative Completion unterscheiden. |
+| CI-Gruppierung integriert, selektive Aktivierung nicht vollständig nachgewiesen; README-Änderung löste Software-Pflichtprüfungen aus ([#77](https://github.com/Snahdul/HaMi-AI-Engineering-Agent/issues/77), [PR #87](https://github.com/Snahdul/HaMi-AI-Engineering-Agent/pull/87)). | K01, K07, K10, K12, K15: Kopplung, Nachweisgültigkeit und Qualitätskosten früh gemeinsam betrachten. |
+| Die vollständige Developer-v1-Abnahme wurde nicht erreicht; ein neuer Auftrag ohne profilspezifische Runtime-Änderungen blieb offen. | K07, K14–K15: Sicherer technischer Zwischenstand ist kein hinreichender Nutzennachweis. |
+
+Die historische Evidenz bleibt revisionsgebunden; der Erkenntnistransfer [F02](https://github.com/Snahdul/HaMi-Agentic-Engineering/issues/4) übernimmt die genauere Einordnung. Keine Wiederholung gültiger Prüfnachweise allein für diese Wissenssammlung.
+
+## Einstiegsliteratur und Primärquellen
+
+Ausgewählte Referenzen zur Vertiefung, keine abgeschlossene Literaturrecherche und keine Technologieempfehlung:
+
+- K01: Steven Eppinger / Tyson Browning, *Design Structure Matrix Methods and Applications*; [MIT: Design Structure Matrix](https://executive.mit.edu/the-design-structure-matrix.html).
+- K02: Bertrand Meyer, [An Introduction to Design by Contract](https://archive.eiffel.com/doc/manuals/technology/contract/).
+- K03: David Harel (1987), [Statecharts: A Visual Formalism for Complex Systems](https://www.sciencedirect.com/science/article/pii/0167642387900359) (DOI: 10.1016/0167-6423(87)90035-9).
+- K05–K06: AWS Builders' Library, [Making retries safe with idempotent APIs](https://aws.amazon.com/builders-library/making-retries-safe-with-idempotent-APIs/).
+- K09: W3C, [PROV Overview](https://www.w3.org/TR/prov-overview/).
+- K12: Jerome H. Saltzer / Michael D. Schroeder (1975), [The Protection of Information in Computer Systems](https://www.cs.virginia.edu/~evans/cs551/saltzer/).
+- K14: Carnegie Mellon SEI, [Architecture Tradeoff Analysis Method](https://sei.cmu.edu/library/atam-method-for-architecture-evaluation/); Anthropic (2024), [Building effective agents](https://www.anthropic.com/research/building-effective-agents) (Pattern-Referenz, keine aktuelle Produktbestandsaufnahme).
+- K15: NASA, [Systems Engineering Handbook – Appendix](https://www.nasa.gov/reference/system-engineering-handbook-appendix/).
+
+Weitere Primärquellen zu Automatentheorie, formaler Analyse, Nebenläufigkeit und deklarativer Planung werden bei fachlicher Vertiefung gezielt ergänzt.
+
+## Pflege
+
+Erkenntnisse an konkreten Berührungspunkten ergänzen. Begriffe, Beobachtungen, Hypothesen und beschlossene Regeln nicht vermischen. Stabile Abschnittskennungen K01–K15 ermöglichen Referenzen aus Issues, ADRs und anderen Projekten; sie sind keine formalen Anforderungs-IDs. Bei Änderungen bestehende Referenzen erhalten oder nachvollziehbar umleiten. Keine automatische Verpflichtung, sämtliche Perspektiven für jede triviale Änderung anzuwenden.
