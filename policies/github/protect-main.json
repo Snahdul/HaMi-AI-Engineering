@@ -44,6 +44,10 @@
       "requireExtraApprovalForUnattributedChanges": false,
       "requiredStatusChecks": []
     },
+    "Snahdul/HaMi-Agentic-Engineering": {
+      "requireExtraApprovalForUnattributedChanges": false,
+      "requiredStatusChecks": []
+    },
     "Snahdul/HaMi-AI-Engineering-Agent": {
       "requireExtraApprovalForUnattributedChanges": true,
       "requiredStatusChecks": [
