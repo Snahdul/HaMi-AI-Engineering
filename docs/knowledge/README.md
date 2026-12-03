@@ -225,11 +225,11 @@ Ausgewählte Referenzen zur Vertiefung, keine abgeschlossene Literaturrecherche 
 
 - K01: Steven Eppinger / Tyson Browning, *Design Structure Matrix Methods and Applications*; [MIT: Design Structure Matrix](https://executive.mit.edu/the-design-structure-matrix.html).
 - K02: Bertrand Meyer, [An Introduction to Design by Contract](https://archive.eiffel.com/doc/manuals/technology/contract/).
-- K03: David Harel (1987), [Statecharts: A Visual Formalism for Complex Systems](https://doi.org/10.1016/0167-6423(87)90035-9).
+- K03: David Harel (1987), [Statecharts: A Visual Formalism for Complex Systems](https://www.sciencedirect.com/science/article/pii/0167642387900359) (DOI: 10.1016/0167-6423(87)90035-9).
 - K05–K06: AWS Builders' Library, [Making retries safe with idempotent APIs](https://aws.amazon.com/builders-library/making-retries-safe-with-idempotent-APIs/).
 - K09: W3C, [PROV Overview](https://www.w3.org/TR/prov-overview/).
 - K12: Jerome H. Saltzer / Michael D. Schroeder (1975), [The Protection of Information in Computer Systems](https://www.cs.virginia.edu/~evans/cs551/saltzer/).
-- K14: Carnegie Mellon SEI, [Architecture Tradeoff Analysis Method](https://sei.cmu.edu/library/atam-method-for-architecture-evaluation/); Anthropic, [Building effective agents](https://www.anthropic.com/research/building-effective-agents).
+- K14: Carnegie Mellon SEI, [Architecture Tradeoff Analysis Method](https://sei.cmu.edu/library/atam-method-for-architecture-evaluation/); Anthropic (2024), [Building effective agents](https://www.anthropic.com/research/building-effective-agents) (Pattern-Referenz, keine aktuelle Produktbestandsaufnahme).
 - K15: NASA, [Systems Engineering Handbook – Appendix](https://www.nasa.gov/reference/system-engineering-handbook-appendix/).
 
 Weitere Primärquellen zu Automatentheorie, formaler Analyse, Nebenläufigkeit und deklarativer Planung werden bei fachlicher Vertiefung gezielt ergänzt.
