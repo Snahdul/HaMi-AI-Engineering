@@ -50,7 +50,7 @@ Architecture Fitness Functions schützen wesentliche Architektureigenschaften ko
 
 Der Mensch prüft Ergebnis, Nachweise, verbleibende Grenzen und entscheidet über die Integration. KI-Ausgaben gelten nicht ohne Prüfung als freigegeben. Sicherheits-, Datenschutz-, Publikations- und Autorisierungsgrenzen bleiben verbindlich; ein zusätzlicher Branch erteilt keine zusätzlichen Rechte.
 
-**Teilauftrag – Definition of Done:** vereinbarter Scope und Akzeptanzkriterien erfüllt, relevante Prüfungen und Review dokumentiert, autorisierte Integration in den vorgesehenen Zielbranch und dessen gesunder Zustand nachgewiesen. Erst danach Abschluss des Issues; bei Nicht-Default-Branches den Abschluss explizit dokumentieren (GitHub-Closing-Keywords im PR wirken nur bei Ziel Default-Branch).
+**Teilauftrag – Definition of Done:** vereinbarter Scope und Akzeptanzkriterien erfüllt, relevante Prüfungen und Review dokumentiert, bei versionsverwalteten Änderungen autorisierte Integration in den vorgesehenen Zielbranch und dessen gesunder Zustand nachgewiesen. Bei Aufträgen ohne solche Änderungen genügt die vereinbarte Ergebnisabnahme. Erst danach Abschluss des Issues; bei Nicht-Default-Branches den Abschluss explizit dokumentieren (GitHub-Closing-Keywords im PR wirken nur bei Ziel Default-Branch).
 
 **Feature – Definition of Done:** erforderliche Teilaufträge abgeschlossen, übergeordneter Akzeptanzvertrag am tatsächlichen Integrationskandidaten erfüllt, relevante Integrations- und Regressionstests bestanden, keine unfreigegebenen Änderungen enthalten, menschliche Abnahme und autorisierte Integration in die Mainline erfolgt. Bei direkter Integration können beide Abschlüsse zusammenfallen. Abweichung oder Abbruch ausdrücklich dokumentieren und nicht als Erfolg umdeuten.
 
