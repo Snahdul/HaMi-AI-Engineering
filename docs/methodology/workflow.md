@@ -10,6 +10,12 @@ Wir entwickeln durch die Bearbeitung konkreter Aufträge, nicht durch vorsorglic
 
 Der Mensch beschreibt Problem, Nutzen, Scope und überprüfbares Ergebnis. Das GitHub Issue hält die vereinbarten Anforderungen, Akzeptanzkriterien und relevanten Entscheidungen dauerhaft fest. Bei Bedarf werden Preconditions, Postconditions und Invarianten explizit formuliert ([Knowledge Base K02](../knowledge/README.md#k02-design-by-contract)). Die Roadmap priorisiert die Ziele; das aktive Issue steuert die Arbeit. Projektwissen gehört dem Projekt, nicht dem Agenten oder Chat.
 
+### Feature und Teilauftrag
+
+Feature, Entwicklungsauftrag, technische Integration und fachliche Abnahme können unterschiedliche Granularitäten haben. Ein Feature beschreibt einen vollständig abnehmbaren Nutzen; ein Teilauftrag liefert einen abgegrenzten, überprüfbaren Beitrag dazu. Kleine Arbeitspakete (Small Batches) und INVEST dienen als Orientierung: möglichst unabhängig, verhandelbar, wertbeitragend, abschätzbar, klein und testbar. Technische Aufträge müssen keinen eigenständigen Endanwendernutzen liefern, aber ihren Beitrag zum übergeordneten Ziel belegen.
+
+Ein Feature kann durch mehrere Sub-Issues realisiert werden. Parent-Issue und Teilaufträge halten ihre jeweiligen Akzeptanzkriterien fest; echte Abhängigkeiten werden explizit verknüpft. Arbeitsbranches und Pull Requests entsprechen dem vereinbarten Scope, nicht willkürlichen Zeit- oder Dateigrenzen. Neu erkannter, unabhängiger Bedarf wird separat beauftragt. Geschlossene Sub-Issues allein beweisen nicht die Erfüllung des Feature-Vertrags.
+
 ## 2. Akzeptanz vor Implementierung (ATDD)
 
 Klären, woran die Erfüllung des Auftrags erkannt wird, bevor neue Funktionalität implementiert wird. Acceptance Test-Driven Development (ATDD) verbindet die Perspektiven von Auftraggeber, Entwicklung und Prüfung. Die Akzeptanz kann je nach Aufgabe durch ausführbare Tests, nachvollziehbare fachliche Szenarien oder menschliches Review erfolgen; nicht jedes Issue erfordert Code.
@@ -28,6 +34,12 @@ Einen kleinen durchgängigen Systempfad früh nutzbar machen (Walking Skeleton);
 
 Bei geeigneten Softwareänderungen klassisches TDD nutzen: RED – gezielte Prüfung zeigt das konkrete fehlende Verhalten; GREEN – kleinste geeignete Lösung implementieren oder integrieren; REFACTOR – Struktur verbessern, ohne nachgewiesene Eigenschaften zu verlieren. Der äußere ATDD-Zyklus bestimmt das fachliche Ziel, innere TDD-Zyklen treiben die Implementierung (Outside-in). Änderungen in abgegrenzten Branches und Pull Requests vorlegen. Keine Tests absichtlich schwächen, um einen Kandidaten zu akzeptieren.
 
+### Branching und Integration
+
+Kurzlebige Arbeitsbranches, kleine Änderungen und häufige Integration halten Feedbackschleifen kurz. Direkte Integration in die Mainline ist geeignet, wenn der Auftrag einen abnehmbaren, gesunden Stand ergibt und keine unfertige Funktionalität unzulässig veröffentlicht. Wenn ein Feature erst nach mehreren Teilaufträgen übernommen werden soll, kann ein gemeinsamer Integrationspuffer (Team Integration Branch) oder ein featurebezogener Integrationsbranch eingesetzt werden.
+
+Ein mögliches Referenzmodell ist `issue/* → developer → main`: Teilaufträge werden nach Prüfung in den Integrationspuffer übernommen; erst das vollständige Feature wird nach Gesamtprüfung und menschlicher Freigabe in die Mainline integriert. Das ist keine Pflicht zur Einführung von Gitflow oder zusätzlicher Branch-Typen. Branch-Namen, Lebensdauer, Synchronisation mit der Mainline und Integrationsautorität bestimmt das Projekt. Der Puffer bleibt build- und testfähig; temporäre Arbeitsbranches werden nach bestätigter Integration entsprechend der Projektregeln bereinigt. Der Puffer darf bei seiner Übernahme keine fachlich nicht freigegebenen Änderungen mittransportieren. Bei gleichzeitig begonnenen Features sind getrennte Integrationszweige oder andere ausdrücklich geregelte Isolationsmechanismen zu wählen; ohne solche Regelung nur einen Feature-Scope im gemeinsamen Puffer bearbeiten. Feature Toggles können eine Alternative sein, wenn die Veröffentlichung inaktiven Codes zulässig ist.
+
 ## 5. Unabhängig und risikogerecht prüfen
 
 Deterministische Kontrollen (z. B. Rechte, Budgets, Zustandsübergänge) und variable KI-Lösungsfindung unterscheiden. Verträge und Invarianten durch geeignete Unit-, Contract-, Integrations-, Property-/Model-based- oder Akzeptanztests prüfen. Stochastische Operationen anhand relevanter Ergebniseigenschaften bewerten; bei Bedarf reproduzierbare Evaluationsbedingungen, geeignete Stichproben und menschliche Beurteilung vorsehen. Keine allgemeine Qualitätsgarantie aus einem einzelnen erfolgreichen Modelllauf ableiten.
@@ -36,7 +48,13 @@ Architecture Fitness Functions schützen wesentliche Architektureigenschaften ko
 
 ## 6. Review und Freigabe
 
-Der Mensch prüft Ergebnis, Nachweise, verbleibende Grenzen und entscheidet über die Integration. KI-Ausgaben gelten nicht ohne Prüfung als freigegeben. Ein Issue wird bei Erfüllung der Akzeptanzkriterien abgeschlossen; Abweichung oder Abbruch ausdrücklich dokumentieren und nicht als Erfolg umdeuten. Sicherheits-, Datenschutz-, Publikations- und Autorisierungsgrenzen bleiben verbindlich.
+Der Mensch prüft Ergebnis, Nachweise, verbleibende Grenzen und entscheidet über die Integration. KI-Ausgaben gelten nicht ohne Prüfung als freigegeben. Sicherheits-, Datenschutz-, Publikations- und Autorisierungsgrenzen bleiben verbindlich; ein zusätzlicher Branch erteilt keine zusätzlichen Rechte.
+
+**Teilauftrag – Definition of Done:** vereinbarter Scope und Akzeptanzkriterien erfüllt, relevante Prüfungen und Review dokumentiert, autorisierte Integration in den vorgesehenen Zielbranch und dessen gesunder Zustand nachgewiesen. Erst danach Abschluss des Issues; bei Nicht-Default-Branches den Abschluss explizit dokumentieren (GitHub-Closing-Keywords im PR wirken nur bei Ziel Default-Branch).
+
+**Feature – Definition of Done:** erforderliche Teilaufträge abgeschlossen, übergeordneter Akzeptanzvertrag am tatsächlichen Integrationskandidaten erfüllt, relevante Integrations- und Regressionstests bestanden, keine unfreigegebenen Änderungen enthalten, menschliche Abnahme und autorisierte Integration in die Mainline erfolgt. Bei direkter Integration können beide Abschlüsse zusammenfallen. Abweichung oder Abbruch ausdrücklich dokumentieren und nicht als Erfolg umdeuten.
+
+Prüfnachweise an Revision, relevante Abhängigkeiten, Umgebung und Prüfbedingungen binden (K10); bei verändertem Integrationsstand deren Gültigkeit erneut bewerten. Bestehende verpflichtende Gates einhalten, keine pauschale doppelte Vollregression auf mehreren Branch-Ebenen.
 
 ## 7. Wissen sichern und weiterarbeiten
 
@@ -44,7 +62,7 @@ Ergebnisse, relevante Entscheidungen, Problemursachen und offene Punkte im Proje
 
 **Leitlinie:** Nicht die Architektur erzeugt die Arbeitsaufträge, sondern die Arbeitsaufträge treiben die Evolution der Architektur. Nachweisbarer fachlicher Nutzen bestimmt den Fortschritt.
 
-Vertiefung: [K16 – Test-driven Engineering](../knowledge/README.md#k16-test-driven-engineering), [Agile Alliance: ATDD](https://agilealliance.org/glossary/atdd/), [TDD](https://agilealliance.org/glossary/tdd/), [Martin Fowler: YAGNI](https://martinfowler.com/bliki/Yagni.html), [GitHub: Issue Dependencies](https://docs.github.com/en/issues/tracking-your-work-with-issues/using-issues/creating-issue-dependencies). Walking Skeleton (Alistair Cockburn), Outside-in TDD (Steve Freeman / Nat Pryce, *Growing Object-Oriented Software, Guided by Tests*) und Evolutionary Architecture (Neal Ford / Rebecca Parsons u. a., *Building Evolutionary Architectures*) sind ergänzende Referenzen.
+Vertiefung: [K17 – Feature Decomposition, Branching und Integration](../knowledge/README.md#k17-feature-decomposition-branching-und-integration), [K16 – Test-driven Engineering](../knowledge/README.md#k16-test-driven-engineering), [Agile Alliance: ATDD](https://agilealliance.org/glossary/atdd/), [TDD](https://agilealliance.org/glossary/tdd/), [Martin Fowler: YAGNI](https://martinfowler.com/bliki/Yagni.html), [GitHub: Issue Dependencies](https://docs.github.com/en/issues/tracking-your-work-with-issues/using-issues/creating-issue-dependencies). Walking Skeleton (Alistair Cockburn), Outside-in TDD (Steve Freeman / Nat Pryce, *Growing Object-Oriented Software, Guided by Tests*) und Evolutionary Architecture (Neal Ford / Rebecca Parsons u. a., *Building Evolutionary Architectures*) sind ergänzende Referenzen.
 
 ## Öffentliches Workflow-Beispiel: Dokumentations-PR #9
 
