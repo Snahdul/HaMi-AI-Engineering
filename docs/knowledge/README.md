@@ -31,6 +31,7 @@ Die Themen bilden verschiedene Betrachtungsperspektiven desselben Systems. Bei B
 | [Verifikation, Validierung und Nutzen](#k15-verifikation-validierung-und-nutzen) | Erfüllen wir Anforderungen und erreichen wir das tatsächliche Ziel? |
 | [Test-driven Engineering](#k16-test-driven-engineering) | Wie treiben Akzeptanzkriterien und Tests die evolutionäre Entwicklung? |
 | [Feature Decomposition, Branching und Integration](#k17-feature-decomposition-branching-und-integration) | Wie stimmen wir Auftragsumfang, Integration und Feature-Abnahme aufeinander ab? |
+| [Semantisches Agent Routing und technische Auswahlprüfung](#k18-semantisches-agent-routing-und-technische-auswahlprüfung) | Wie trennen wir semantischen Vorschlag, technische Validierung und Ausführung? |
 
 ## K01 Verantwortlichkeiten und Interdependenzen
 
@@ -277,3 +278,17 @@ Weitere Primärquellen zu Automatentheorie, formaler Analyse, Nebenläufigkeit u
 ## Pflege
 
 Erkenntnisse an konkreten Berührungspunkten ergänzen. Begriffe, Beobachtungen, Hypothesen und beschlossene Regeln nicht vermischen. Stabile Abschnittskennungen K01–K17 ermöglichen Referenzen aus Issues, ADRs und anderen Projekten; sie sind keine formalen Anforderungs-IDs. Bei Änderungen bestehende Referenzen erhalten oder nachvollziehbar umleiten. Keine automatische Verpflichtung, sämtliche Perspektiven für jede triviale Änderung anzuwenden.
+
+## K18 Semantisches Agent Routing und technische Auswahlprüfung
+
+**Intent Recognition, Capability-based Routing, Structured Output, Deterministic Validation.**
+
+Routing ordnet die Intention eines Auftrags einer angebotenen Fähigkeit zu. Agentenbeschreibungen sollen die jeweils positiv angebotenen Fähigkeiten und deren fachliche Grenzen so ausdrücken, dass die Alternativen semantisch unterscheidbar sind. Bloße Themenüberschneidung bedeutet nicht gleiche Verantwortung. Fachliche Beschreibungen und Prompts können als versionierte, separat änderbare Assets außerhalb des allgemeinen Routing-Codes geführt werden. Die zuständige Komposition kontrolliert deren Herkunft und die angebotenen Instanzen.
+
+Ein Modellvorschlag ist keine autoritative Entscheidung. Wenn für den nächsten Schritt ausschließlich eine Agentenauswahl benötigt wird, kann die angebotene Agenten-ID als minimales strukturiertes Modellergebnis ausreichen. Das Schema begrenzt die erwartete Form; eine unabhängige deterministische Prüfung bindet die Auswahl an den tatsächlich angebotenen Kandidatensatz. Die ursprüngliche validierte Benutzereingabe bleibt für die nachfolgende Bearbeitung erhalten. Routing, Vollständigkeit von Ausführungsparametern, Autorisierung und Ausführung sind unterschiedliche Verantwortlichkeiten; die Auswahl erteilt keine Rechte (K01, K04, K12).
+
+**Empirischer Befund:** In [HaMi Agentic Engineering #21](https://github.com/Snahdul/HaMi-Agentic-Engineering/issues/21) wurden Clarification und Unsupported nach fachlicher Überprüfung in der angebotenen Spezialisierung Assistance zusammengeführt. Bei einem Router, dessen Aufgabe nur die Auswahl ist, müssen Klärung und Ablehnung nicht selbst Ergebnisvarianten sein; sie können zur nachfolgenden fachlichen Bearbeitung gehören. Das ist keine universelle Vorgabe für einen Pflichtagenten oder eine Garantie, dass jede Konfiguration alle Anliegen abdeckt. Technische Vertragsfehler bleiben davon getrennt.
+
+**Nachweis:** [#28](https://github.com/Snahdul/HaMi-Agentic-Engineering/issues/28) dokumentiert frühere nicht erfolgreiche Modellversuche und die anschließende konsolidierte Klassifikation. Der integrierte Kandidat (developer `2c695f172c6704e6d25e06cb8d3c7f3b4d803e29`, dateiidentisch zum geprüften Head) erreichte 135/135 deterministische Vertragstests sowie 10/10 vereinbarte semantische Referenzfälle mit Granite 4.2 8B über Ollama. Zum Zeitpunkt der Dokumentation ist [Release-PR #30](https://github.com/Snahdul/HaMi-Agentic-Engineering/pull/30) zur Abnahme vorbereitet. Die frühere und spätere Erfolgsquote sind wegen geänderter Kategorien und Bedingungen nicht unmittelbar vergleichbar. Die Referenzfälle belegen nur den geprüften Prompt-, Modell-, Kandidaten- und Eingabekontext, keine allgemeine Zuverlässigkeit. Technische Vertragsprüfung und semantische Evaluation sind getrennt auszuwerten (K10, K15).
+
+**Entwurfsfrage:** Was ist das kleinste erforderliche Modellergebnis, welche Fähigkeiten sind tatsächlich unterscheidbar, welche Prüfung muss unabhängig erfolgen, und welche native Framework-Funktion erfüllt genau diesen Vertrag, ohne nachfolgende Verantwortlichkeiten vorwegzunehmen? Vor neuer Technologie die offizielle Dokumentation, etablierte Patterns und native Funktionalität am konkreten Bedarf prüfen (K14); nur bei verbleibender Unsicherheit eine begrenzte praktische Probe durchführen.
