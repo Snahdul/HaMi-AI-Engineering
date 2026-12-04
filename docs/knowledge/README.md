@@ -2,7 +2,7 @@
 
 Projektübergreifendes Nachschlagewerk für Software Engineering und Agentic Engineering.
 
-**Stand:** 03.12.2026 · initialer Wissensstand aus der Grundlagenplanung von HaMi Agentic Engineering (F02/F03).
+**Stand:** 04.12.2026 · Grundlagenplanung von HaMi Agentic Engineering (F02/F03), ergänzt um Feature Decomposition und Integration.
 
 ## Zweck und Verwendung
 
@@ -30,6 +30,7 @@ Die Themen bilden verschiedene Betrachtungsperspektiven desselben Systems. Bei B
 | [Zielkonflikte und Technologiewahl](#k14-zielkonflikte-und-technologiewahl) | Welche Lösung erfüllt die Anforderungen wirtschaftlich? |
 | [Verifikation, Validierung und Nutzen](#k15-verifikation-validierung-und-nutzen) | Erfüllen wir Anforderungen und erreichen wir das tatsächliche Ziel? |
 | [Test-driven Engineering](#k16-test-driven-engineering) | Wie treiben Akzeptanzkriterien und Tests die evolutionäre Entwicklung? |
+| [Feature Decomposition, Branching und Integration](#k17-feature-decomposition-branching-und-integration) | Wie stimmen wir Auftragsumfang, Integration und Feature-Abnahme aufeinander ab? |
 
 ## K01 Verantwortlichkeiten und Interdependenzen
 
@@ -218,6 +219,28 @@ Walking Skeleton und Vertical Slices machen den tatsächlichen Nutzen früh sich
 
 **Entwurfsfrage:** Welcher fachliche Nachweis fehlt tatsächlich, welche minimale Veränderung ermöglicht ihn, und welche bestehenden Garantien müssen erhalten bleiben? Verwandte Perspektiven: K02–K08, K10, K12, K14–K15.
 
+## K17 Feature Decomposition, Branching und Integration
+
+**Small Batches, INVEST, Healthy Branch, Feature Branching, Team Integration Branch, Pre-Integration Review, Release-Ready Mainline.**
+
+Ein fachliches Feature, ein prüfbarer Teilauftrag, eine technische Integration und die abschließende Abnahme sind unterschiedliche Betrachtungseinheiten. Ein Feature kann mehrere abhängige Teilaufträge umfassen. Kleine, vertragsgesteuerte Arbeitspakete verkürzen Feedbackschleifen und begrenzen Änderungs- und Reviewumfang; INVEST ist eine Orientierung, kein starres Maß für Dateianzahl oder Dauer. Bei technischen Teilaufträgen zählt der nachweisbare Beitrag zum Feature-Vertrag. DORA beschreibt Small Batches auch als Gegenmaßnahme zu Integrationsproblemen bei KI-gestützter Entwicklung; daraus folgt keine projektspezifisch gemessene Kosten- oder Qualitätsgarantie.
+
+| Pattern | Nutzen und Grenze |
+| --- | --- |
+| Mainline / Healthy Branch | Gemeinsamer Entwicklungsstand mit vereinbarter technischer Gesundheit; Buildfähigkeit allein ist keine Feature-Abnahme. |
+| Feature Branching | Zusammengehörige Änderungen bis zur Freigabe isolieren; lange Isolation erhöht das Risiko später Integrationskonflikte. |
+| Team Integration Branch | Häufige Zwischenintegration ermöglichen, obwohl die übergeordnete Mainline erst ein vollständiges Feature übernimmt. Ursprünglich für Teilteams beschrieben, hier auf Teilaufträge übertragbar. |
+| Pre-Integration Review | Vor Integration Scope, Verträge, Nachweise und Autorisierung prüfen. |
+| Release-Ready Mainline | Mainline als verwendbaren, abgenommenen Stand erhalten; Release und Deployment bleiben gesonderte Entscheidungen. |
+
+GitHub Flow begünstigt kleine Arbeitsbranches und direkte Integration. Trunk-Based Development bevorzugt häufige Integration in die gemeinsame Mainline, gegebenenfalls mit inaktiven Feature Toggles. Ein Integrationspuffer ist keine vollständige Umsetzung von Trunk-Based Development, sondern übernimmt dessen Prinzip kurzer Feedbackzyklen innerhalb des Puffers. Gitflow bietet einen dauerhaften Entwicklungsbranch, bringt in seiner vollständigen Form aber weitere Branch-Typen und Synchronisationsaufwand mit; Driessens spätere Einordnung warnt vor pauschaler Übernahme.
+
+**Referenzmodell bei gestufter Feature-Abnahme:** `issue/* → developer → main`. Der Teilauftrag wird am Zielbranch geprüft, integriert und dokumentiert; die Feature-Abnahme prüft den vollständigen Kandidaten gegen den übergeordneten Vertrag. Ein gemeinsamer Puffer darf nicht unbeabsichtigt unfertige Features mittransportieren. Bei parallelen Features sind getrennte Integrationsbranches oder ausdrücklich geregelte Alternativen erforderlich. Auch Änderungen an main müssen vor Feature-Abnahme berücksichtigt werden. Ein Branch im öffentlichen Repository ist bereits öffentlich sichtbar; der Puffer schützt nur den abgenommenen Produktstand, nicht vertrauliche Informationen. Publikationsrechte bleiben davon unabhängig.
+
+Native GitHub Parent-/Sub-Issues, Dependencies und PR-Referenzen können die Zuordnung unterstützen. Ein geschlossenes Sub-Issue beweist weder einen gültigen Integrationsstand noch die Feature-Postcondition. Closing-Keywords in PR-Beschreibungen funktionieren nur für PRs auf den Default-Branch; bei anderen Zielbranches muss der Abschluss ausdrücklich festgehalten werden.
+
+**Entwurfsfrage:** Welche kleinste Änderung ist eigenständig prüfbar, wann muss sie technisch integriert werden, und welche fachliche Einheit darf erst nach Gesamtprüfung in main gelangen? Nachweise bleiben revisions- und umgebungsgebunden (K10); menschliche Kontrolle (K11), unabhängige Prüfung und Sicherheitsgrenzen (K12) gelten auf allen Ebenen. Die praktische Umsetzung steht im [Engineering-Workflow](../methodology/workflow.md#4-inkrementell-entwickeln-tdd-und-evolutionary-architecture). Konkrete Branch-Namen, Merge-Autorisierung und CI-Gates sind Projektentscheidungen.
+
 ## Erfahrungen aus Generation 1
 
 Die [Retrospektive](https://github.com/Snahdul/HaMi-AI-Engineering-Agent/blob/147618bcd24c5e5999dee0c0a61edbcab820faa7/docs/project-retrospective.md) und der [technische Abschlussbericht](https://github.com/Snahdul/HaMi-AI-Engineering-Agent/blob/be057b1f8a7c1a9b66b5a4ffefd2fe7424cf005f/docs/project-conclusion.md) dokumentieren begrenzte positive Nachweise und Grenzen. Folgende Übertragungen sind Planungsimpulse, keine vollständige Kausaldiagnose:
@@ -247,8 +270,10 @@ Ausgewählte Referenzen zur Vertiefung, keine abgeschlossene Literaturrecherche 
 
 - K16: [Agile Alliance: ATDD](https://agilealliance.org/glossary/atdd/), [TDD](https://agilealliance.org/glossary/tdd/); [Martin Fowler: YAGNI](https://martinfowler.com/bliki/Yagni.html); Steve Freeman / Nat Pryce, *Growing Object-Oriented Software, Guided by Tests*.
 
+- K17: Martin Fowler, [Patterns for Managing Source Code Branches](https://martinfowler.com/articles/branching-patterns.html); DORA, [Working in small batches](https://dora.dev/capabilities/working-in-small-batches/), [Trunk-based development](https://dora.dev/capabilities/trunk-based-development/); Vincent Driessen, [A successful Git branching model](https://nvie.com/posts/a-successful-git-branching-model/) (inklusive Einordnung 2020); [GitHub: Linking a pull request to an issue](https://docs.github.com/en/issues/tracking-your-work-with-issues/using-issues/linking-a-pull-request-to-an-issue).
+
 Weitere Primärquellen zu Automatentheorie, formaler Analyse, Nebenläufigkeit und deklarativer Planung werden bei fachlicher Vertiefung gezielt ergänzt.
 
 ## Pflege
 
-Erkenntnisse an konkreten Berührungspunkten ergänzen. Begriffe, Beobachtungen, Hypothesen und beschlossene Regeln nicht vermischen. Stabile Abschnittskennungen K01–K16 ermöglichen Referenzen aus Issues, ADRs und anderen Projekten; sie sind keine formalen Anforderungs-IDs. Bei Änderungen bestehende Referenzen erhalten oder nachvollziehbar umleiten. Keine automatische Verpflichtung, sämtliche Perspektiven für jede triviale Änderung anzuwenden.
+Erkenntnisse an konkreten Berührungspunkten ergänzen. Begriffe, Beobachtungen, Hypothesen und beschlossene Regeln nicht vermischen. Stabile Abschnittskennungen K01–K17 ermöglichen Referenzen aus Issues, ADRs und anderen Projekten; sie sind keine formalen Anforderungs-IDs. Bei Änderungen bestehende Referenzen erhalten oder nachvollziehbar umleiten. Keine automatische Verpflichtung, sämtliche Perspektiven für jede triviale Änderung anzuwenden.
