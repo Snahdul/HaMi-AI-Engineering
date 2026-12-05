@@ -2,7 +2,7 @@
 
 Projektübergreifendes Nachschlagewerk für Software Engineering und Agentic Engineering.
 
-**Stand:** 04.12.2026 · Grundlagenplanung von HaMi Agentic Engineering (F02/F03), ergänzt um Feature Decomposition und Integration.
+**Stand:** 04.12.2026 · Grundlagenplanung von HaMi Agentic Engineering (F02/F03), ergänzt um Feature Decomposition, Integration und typbasierte Verträge.
 
 ## Zweck und Verwendung
 
@@ -58,6 +58,25 @@ Postconditions einer Operation können Voraussetzungen nachfolgender Operationen
 
 Conditions eignen sich zugleich als Dokumentation, Grundlage der Verifikation und als bewertete Zustandsinformation. Definition, Erfüllungsbewertung, Evidenz, Gültigkeit und daraus abgeleiteter Status sind getrennte Konzepte. Eine Condition kann beispielsweise als erfüllt, verletzt oder unbekannt bewertet werden; veraltete oder widersprüchliche Evidenz ist gesondert kenntlich zu machen. Ein abgeleiteter Status READY kann aus den Preconditions folgen, ersetzt aber weder tatsächliche Lifecycle-Ereignisse noch die aktuelle Prüfung vor Dispatch.
 
+### Vertragskomposition und Durchsetzung
+
+Im Sinne von Hoares Logik beschreibt {P ∧ I} S {Q ∧ I} die partielle Korrektheit einer Operation S: Unter erfüllten Voraussetzungen P und gültiger Invariante I gilt bei regulärer Terminierung die zugesicherte Nachbedingung Q einschließlich der Invariante an der vereinbarten Grenze. Terminierung, außergewöhnliche Ergebnisse und externe Wirkungen benötigen gegebenenfalls zusätzliche Garantien. Bei einer Verkettung muss die Nachbedingung des tatsächlich gewählten Ergebnisfalls zusammen mit den weiterhin gültigen Kontextbedingungen die Vorbedingung der nächsten Operation implizieren (Qₙ ⇒ Pₙ₊₁). Subcontracting / Liskov Substitution: Austauschbare Implementierungen dürfen die vorausgesetzten Bedingungen nicht verschärfen, zugesicherte Ergebnisse nicht abschwächen und müssen den vereinbarten Invarianten- und Wirkungsvertrag erhalten.
+
+Vertragsspezifikation, Durchsetzung und Verifikation sind getrennte Verantwortlichkeiten. Bevorzugt werden konstruktive Garantien durch geeignete Typen, dann statische Analysen und notwendige Laufzeitprüfungen. Unabhängige Tests verifizieren die realisierte Semantik; sie sind kein Ersatz für erforderliche Produktionsprüfungen.
+
+| Pattern | Anwendung und Grenze |
+| --- | --- |
+| Make Illegal States Unrepresentable / Parse, Don't Validate | Geprüfte, dauerhaft gültige Eigenschaften in einem geeigneten Typ erhalten, statt nur ein Prüfergebnis zurückzugeben. Konstruktion kontrollieren; jede mögliche Erzeugung und Mutation berücksichtigen. |
+| Value Objects / Immutability | Fachlich bedeutende Werte und ihre Invarianten kapseln; unveränderliche Repräsentationen bevorzugen. Keine Wrapper ohne konkrete zusätzliche Garantie. |
+| Result Pattern / geschlossene Ergebnismengen | Erwartbare fachliche Alternativen explizit modellieren und vollständig behandeln. Nicht jede fachliche Ablehnung ist eine Vertragsverletzung. |
+| Guard Clauses / Fail Fast | Interne Programmierfehler und nicht erfüllte zwingende Voraussetzungen früh erkennen. Exceptions für solche Verletzungen entsprechend dem Fehlervertrag; erwartbare externe Eingabefehler nicht künstlich zu Exceptions machen. |
+| Notification Pattern | Mehrere fachlich relevante Validierungsfehler sammeln, sofern der Aufrufer sie benötigt. |
+| Specification Pattern | Wiederverwendbare fachliche Prädikate kapseln und kombinieren, wenn tatsächliche Wiederverwendung oder Komposition erforderlich ist. |
+
+Typbasierte Validierung (Alexis King): Eine erfolgreiche Prüfung liefert einen Wert, dessen Typ die geprüfte Eigenschaft repräsentiert. Beispiel: Ein fachlich nicht leerer Auftragstext kann nach erfolgreicher Prüfung als eigener unveränderlicher Typ an die Verarbeitung übergeben werden. Ein solcher Typ darf nicht über ungeprüfte öffentliche Konstruktoren, Setter, Kopieroperationen oder Deserialisierung beliebig erzeugbar sein. In C# sind Nullability-Warnungen keine Laufzeitgarantie; insbesondere default-Werte bei structs, null-Referenzen, null-forgiving, Reflection und Deserialisierung erfordern Beachtung der tatsächlichen Vertrauensgrenzen. Ein Typname allein ist kein Nachweis.
+
+Nur die spezifizierten Eigenschaften gelten innerhalb ihrer Gültigkeitsbedingungen. Typbasierte Garantien über unveränderliche Daten können redundante Prüfungen vermeiden; zeitabhängige Verfügbarkeit, Berechtigungen, Budgets, externe Zustände und Änderungen der Validierungsregeln erfordern gegebenenfalls erneute Prüfung. Validierte Eingabe bedeutet weder vertrauenswürdige Anweisung noch Autorisierung, sichere Tool-Ausführung oder garantierte KI-Antwort. Vertrauens- und Autorisierungsgrenzen bleiben eigenständig (K11/K12).
+
 **Beispiel:** PRE Auftrag gültig, Operation autorisiert, Ressourcen verbindlich reserviert; POST Ergebnis und Wirkungsnachweis vorhanden; INV keine eigenmächtige Rechte- oder Budgeterweiterung.
 
 **Entwurfsfrage:** Sind die Garantien der beteiligten Verantwortlichkeiten ausreichend für die Voraussetzungen der jeweils anderen? Wer prüft sie wann, anhand welcher Evidenz?
@@ -69,6 +88,8 @@ Conditions eignen sich zugleich als Dokumentation, Grundlage der Verifikation un
 Beim DEA ist der nächste Zustand für einen gegebenen Zustand und Eingabesymbol eindeutig; beim NEA kann es mehrere oder keine Folgezustände geben. Ein NEA beschreibt mögliche Übergänge, keine Wahrscheinlichkeitsverteilung und kein Laufzeitverfahren zur Strategieauswahl. EFSM erweitern Zustandsautomaten um Variablen, Guards und Aktionen. Statecharts helfen bei hierarchischen und orthogonalen Zuständen; Petri-Netze bei Nebenläufigkeit und Synchronisation.
 
 Auftrag, Operation, Autorisierung und Verifikation können unterschiedliche, miteinander gekoppelte Zustandsmodelle besitzen. Die Komposition soll Invarianten wahren, ohne unnötige globale Zustandsraumexplosion. Ein Lifecycle-Zustand (Running), Operationsausgang (UnknownEffect), Condition-Bewertung (Unknown) und abgeleiteter Zustand (Blocked) sind nicht gleichzusetzen.
+
+Typbasierte Zustände (Typestate) und geschlossene Summentypen können zulässige Kombinationen und Übergänge konstruktiv ausdrücken. Ein erfolgreich validierter Zustand ist von Rohdaten und Ablehnungsresultaten zu unterscheiden. Nicht jeder Lifecycle benötigt eigene Typen: Nur tatsächlich relevante Zustandsunterschiede modellieren. Veränderliche oder externe Zustände bleiben durch aktuelle Guards und Synchronisation abzusichern; ein früher erzeugtes typisiertes Ergebnis garantiert nicht ihren Fortbestand.
 
 **Beispiel:** Eine erfolgreiche Ausführung ist noch keine fachliche Abnahme. Eine unterbrochene Ausführung kann eine unbekannte externe Wirkung haben.
 
@@ -200,6 +221,8 @@ Verifikation prüft die spezifizierten Anforderungen, Validierung die Eignung f�
 
 Entwicklungsfeedback, Integration, fachliche Abnahme und Merge-Kontrolle besitzen unterschiedliche Ziele. Dokumentationsänderungen benötigen nicht allein wegen ihrer technischen Kopplung eine Software-Vollregression; Änderungen an gemeinsamen Verträgen oder Sicherheitsgrenzen können zusätzliche Prüfungen benötigen.
 
+Vertragsnachweise sollen nachvollziehbar auf die relevante PRE-, POST- oder INV-Bedingung bezogen werden. Stabile Bezeichner im Issue und aussagekräftige Testnamen oder eine kleine Zuordnung reichen zunächst aus; keine separate Traceability-Plattform. Eine statisch ausgeschlossene Zustandskombination, eine dynamische Prüfung, eine endliche Teststichprobe und ein formaler Beweis besitzen unterschiedliche Aussagekraft. Nachweisgrenzen explizit halten (K10).
+
 **Entwurfsfrage:** Welche konkrete menschliche Aufgabe wird gelöst? Wie messen wir Ergebnisqualität, Autonomie, Nacharbeit, Kosten, Laufzeit und erforderliche Interventionen?
 
 ## Zusammenwirken anhand eines Szenarios
@@ -215,6 +238,14 @@ Für die Planung können auch folgende Szenarien genutzt werden: normaler erfolg
 ATDD konkretisiert das erwartete fachliche Ergebnis vor der Realisierung. TDD verbindet bei Softwareänderungen eine gezielt fehlschlagende Prüfung (RED), die kleinste geeignete Implementierung (GREEN) und strukturelle Verbesserung bei erhaltenem Verhalten (REFACTOR). Outside-in TDD verbindet den äußeren Akzeptanzzyklus mit inneren, kürzeren Implementierungszyklen. Nicht jedes Issue erfordert Code, ein automatisierter Akzeptanztest ersetzt keine fachliche Validierung.
 
 Die Auswahl der Prüfmethode folgt dem Gegenstand: deterministische Autorisierung durch eindeutige Positiv- und Negativtests; Verträge durch Contract Tests; Invarianten gegebenenfalls durch Property-based Testing; Zustandsmodelle durch Model-based Testing; externe Wirkungen durch gezielte Wiederholungs-, Fehler- und Unterbrechungsszenarien. Bei stochastischen KI-Operationen werden zulässige Ergebniseigenschaften, geeignete Evaluationsbedingungen und bei Bedarf mehrere Stichproben oder menschliche Beurteilungen benötigt. Ein einzelner PASS belegt keine allgemeine Zuverlässigkeit.
+
+### Vertragstests und Technologiekandidaten
+
+Arrange–Act–Assert, Äquivalenzklassen und Grenzwertanalyse unterstützen kleine verhaltensorientierte Tests. Property-based Testing prüft spezifizierte Eigenschaften anhand generierter Eingaben und reduziert bei geeigneten Generatoren Gegenbeispiele (Shrinking); Seed und Gegenbeispiel für Reproduktion festhalten. Generatoren müssen die relevante Eingabedomäne und Grenzfälle erfassen. Endliche Stichproben beweisen keine universelle Eigenschaft. Bei austauschbaren Implementierungen können gemeinsame Contract Test Suites denselben externen Vertrag prüfen. Mutation Testing kann gezielt prüfen, ob Tests relevante Fehler erkennen; kein pauschales zusätzliches Gate.
+
+.NET-Beispiele zur Einordnung (keine projektübergreifende Produktvorgabe): Nullable Reference Types, CodeAnalysis-Attribute wie NotNullWhen und MemberNotNull sowie Compilerdiagnostik unterstützen statische Verträge, ohne allein Laufzeitbedingungen durchzusetzen. Native ArgumentException-/ArgumentNullException-Guards und bei Bedarf CommunityToolkit.Diagnostics unterstützen interne Preconditions; Debug.Assert ist kein verpflichtender Release-Sicherheitscheck. Das historische Code-Contracts-Rewriting ist keine Grundlage für modernes .NET; deklarative AOP-Verträge (z. B. Metalama Contracts) sind bei konkretem Bedarf gesondert zu evaluieren.
+
+MSTest und andere Testframeworks liefern Assertions; Fluent Assertions, Awesome Assertions und Shouldly verbessern gegebenenfalls Ausdrucksstärke und Fehlerdiagnostik, sind aber keine Produktions-Contract-Frameworks. Fluent Assertions ab Version 8 unterscheidet laut Anbieter Open-Source-/nichtkommerzielle und kommerzielle Nutzung; Awesome Assertions ist laut Projekt ein Apache-2.0-Fork. FsCheck ist ein Kandidat für generative Vertragstests, nicht für Laufzeitdurchsetzung. Konkrete Paketversionen, Lizenzen einschließlich transitiver Abhängigkeiten, Build-Kompatibilität und praktischer Nutzen sind bei Auswahl im jeweiligen Projekt zu prüfen. Vorhandene Testmöglichkeiten zuerst ausschöpfen; keine Migration gültiger Tests allein wegen neuer Syntax.
 
 Walking Skeleton und Vertical Slices machen den tatsächlichen Nutzen früh sichtbar. Evolutionary Architecture und Architecture Fitness Functions unterstützen überprüfbare Weiterentwicklung; Dogfooding nutzt das eigene System für tatsächliche Arbeit. Just-in-Time Design und begrenzte Spikes klären konkrete Unsicherheiten. YAGNI begrenzt spekulative Entwicklung, nicht notwendige Sicherheit, Qualität oder Wartbarkeit. Die praktische Verbindung dieser Ansätze ist im [Engineering-Workflow](../methodology/workflow.md) beschrieben.
 
@@ -261,7 +292,7 @@ Die historische Evidenz bleibt revisionsgebunden; der Erkenntnistransfer [F02](h
 Ausgewählte Referenzen zur Vertiefung, keine abgeschlossene Literaturrecherche und keine Technologieempfehlung:
 
 - K01: Steven Eppinger / Tyson Browning, *Design Structure Matrix Methods and Applications*; [MIT: Design Structure Matrix](https://executive.mit.edu/the-design-structure-matrix.html).
-- K02: Bertrand Meyer, [An Introduction to Design by Contract](https://archive.eiffel.com/doc/manuals/technology/contract/).
+- K02: Bertrand Meyer, [An Introduction to Design by Contract](https://archive.eiffel.com/doc/manuals/technology/contract/); Alexis King, [Parse, don't validate](https://lexi-lambda.github.io/blog/2019/11/05/parse-don-t-validate/); Martin Fowler, [Notification](https://martinfowler.com/eaaDev/Notification.html), [Replacing Throwing Exceptions with Notification in Validations](https://martinfowler.com/articles/replaceThrowWithNotification.html); C. A. R. Hoare (1969), *An Axiomatic Basis for Computer Programming*; Barbara Liskov / Jeannette Wing (1994), *A Behavioral Notion of Subtyping*.
 - K03: David Harel (1987), [Statecharts: A Visual Formalism for Complex Systems](https://www.sciencedirect.com/science/article/pii/0167642387900359) (DOI: 10.1016/0167-6423(87)90035-9).
 - K05–K06: AWS Builders' Library, [Making retries safe with idempotent APIs](https://aws.amazon.com/builders-library/making-retries-safe-with-idempotent-APIs/).
 - K09: W3C, [PROV Overview](https://www.w3.org/TR/prov-overview/).
@@ -270,6 +301,8 @@ Ausgewählte Referenzen zur Vertiefung, keine abgeschlossene Literaturrecherche 
 - K15: NASA, [Systems Engineering Handbook – Appendix](https://www.nasa.gov/reference/system-engineering-handbook-appendix/).
 
 - K16: [Agile Alliance: ATDD](https://agilealliance.org/glossary/atdd/), [TDD](https://agilealliance.org/glossary/tdd/); [Martin Fowler: YAGNI](https://martinfowler.com/bliki/Yagni.html); Steve Freeman / Nat Pryce, *Growing Object-Oriented Software, Guided by Tests*.
+
+- K16 – technische Vertiefung: [Microsoft: Nullable static analysis attributes](https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/attributes/nullable-analysis), [Unit testing best practices](https://learn.microsoft.com/en-us/dotnet/core/testing/unit-testing-best-practices), [MSTest assertions](https://learn.microsoft.com/en-us/dotnet/core/testing/unit-testing-mstest-writing-tests-assertions); [FsCheck: Quick Start](https://fscheck.github.io/FsCheck/QuickStart.html), [Test data and shrinking](https://fscheck.github.io/FsCheck/TestData.html); [Awesome Assertions: About](https://awesomeassertions.org/about/), [Fluent Assertions](https://fluentassertions.com/), [Metalama Contracts](https://doc.postsharp.net/metalama/patterns/contracts) (Technologiekandidaten, keine geprüfte Build-Freigabe).
 
 - K17: Martin Fowler, [Patterns for Managing Source Code Branches](https://martinfowler.com/articles/branching-patterns.html); DORA, [Working in small batches](https://dora.dev/capabilities/working-in-small-batches/), [Trunk-based development](https://dora.dev/capabilities/trunk-based-development/); Vincent Driessen, [A successful Git branching model](https://nvie.com/posts/a-successful-git-branching-model/) (inklusive Einordnung 2020); [GitHub: Linking a pull request to an issue](https://docs.github.com/en/issues/tracking-your-work-with-issues/using-issues/linking-a-pull-request-to-an-issue).
 
