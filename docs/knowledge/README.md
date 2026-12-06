@@ -28,6 +28,7 @@ Die Themen bilden verschiedene Betrachtungsperspektiven desselben Systems. Bei B
 | [Vertrauensgrenzen und Evolution](#k12-vertrauensgrenzen-und-evolution) | Wie bleibt die Kontrolle unabhängig vom Kandidaten? |
 | [Formale Analyse](#k13-formale-analyse) | Welche Eigenschaften lassen sich auf Modellebene prüfen? |
 | [Zielkonflikte und Technologiewahl](#k14-zielkonflikte-und-technologiewahl) | Welche Lösung erfüllt die Anforderungen wirtschaftlich? |
+| [K20 – Technologiegrenzen und generische Agentenergebnisverträge](K20-agent-execution-result-contracts.md) | Wie entkoppeln wir den Agentenlauf von zentralen Aufruf- und Ergebnisverträgen? |
 | [Verifikation, Validierung und Nutzen](#k15-verifikation-validierung-und-nutzen) | Erfüllen wir Anforderungen und erreichen wir das tatsächliche Ziel? |
 | [Test-driven Engineering](#k16-test-driven-engineering) | Wie treiben Akzeptanzkriterien und Tests die evolutionäre Entwicklung? |
 | [Feature Decomposition, Branching und Integration](#k17-feature-decomposition-branching-und-integration) | Wie stimmen wir Auftragsumfang, Integration und Feature-Abnahme aufeinander ab? |
